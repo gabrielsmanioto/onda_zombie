@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Mini Jogo 3D no Canvas</title>
+    <style>
+        body { margin: 0; background: #111; overflow: hidden; font-family: sans-serif; }
+        canvas { display: block; margin: 0 auto; background: #000; }
+        #hud { position: absolute; top: 10px; left: 10px; color: white; font-size: 20px; }
+        #gameover { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: red; font-size: 40px; display: none; font-weight: bold;}
+    </style>
+</head>
+<body>
+    <div id="hud">Pontos: <span id="score">0</span></div>
+    <div id="gameover">GAME OVER<br><span style="font-size:20px; color:white;">F5 para reiniciar</span></div>
+    <canvas id="gameCanvas"></canvas>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+canvas.width = 800;
+canvas.height = 600;
+
+// Configurações de Perspectiva 3D
+const FOV = 400; 
+const centroX = canvas.width / 2;
+const centroY = canvas.height / 2;
+
+// Variáveis do Jogo
+let jogadorX = 0; // Posição X no espaço 3D
+let velocidadeJogador = 8;
+let score = 0;
+let jogoAtivo = true;
+
+// Teclas
+let teclas = { Left: false, Right: false };
+
+// Classe para os Obstáculos 3D (Zumbis/Blocos)
+class Obstaculo3D {
+    constructor() {
+        this.reset();
+        // Começa em distâncias variadas no início para não virem todos juntos
+        this.z = Math.random() * 2000 + 500; 
+    }
+
+    reset() {
+        // Sorteia posição na esquerda ou direita da pista
+        this.x = (Math.random() - 0.5) * 800; 
+        this.y = 100; // Altura do chão
+        this.z = 2000; // Começa lá no fundo do cenário
+        this.tamanho = 80;
+        this.cor = `hsl(${Math.random() * 360}, 80%, 50%)`; // Cor aleatória
+    }
+
+    update(velocidadeCenario) {
+        this.z -= velocidadeCenario; // Objeto vem em direção à câmera
+
+        // Se passou do jogador, reseta lá atrás e ganha ponto
+        if (this.z <= 0) {
+            this.reset();
+            if (jogoAtivo) {
+                score += 10;
+                document.getElementById('score').innerText = score;
+            }
+        }
+
+        // Checagem de Colisão Simples quando o objeto chega perto (Z entre 10 e 50)
+        if (this.z > 10 && this.z < 60) {
+            // Se o X do objeto estiver perto do X do jogador
+            if (Math.abs(this.x - jogadorX) < (this.tamanho / 2 + 30)) {
+                jogoAtivo = false;
+                document.getElementById('gameover').style.display = 'block';
+            }
+        }
+    }
+
+    draw() {
+        if (this.z <= 0) return;
+
+        // Projeção 3D para 2D aplicando a posição do jogador (efeito de câmera)
+        let xRelativo = this.x - jogadorX;
+        
+        let telaX = (xRelativo * FOV) / this.z + centroX;
+        let telaY = (this.y * FOV) / this.z + centroY;
+        let tamanhoTela = (this.tamanho * FOV) / this.z;
+
+        // Desenha o objeto se ele estiver na tela
+        ctx.fillStyle = this.cor;
+        ctx.fillRect(telaX - tamanhoTela / 2, telaY - tamanhoTela, tamanhoTela, tamanhoTela);
+
+        // Borda preta estilo retrô
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(telaX - tamanhoTela / 2, telaY - tamanhoTela, tamanhoTela, tamanhoTela);
+    }
+}
+
+// Cria uma lista de obstáculos
+const listaObstaculos = [];
+for (let i = 0; i < 15; i++) {
+    listaObstaculos.push(new Obstaculo3D());
+}
+
+// Controles do Teclado
+window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'a') teclas.Left = true;
+    if (e.key === 'ArrowRight' || e.key === 'd') teclas.Right = true;
+});
+
+window.addEventListener('keyup', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'a') teclas.Left = false;
+    if (e.key === 'ArrowRight' || e.key === 'd') teclas.Right = false;
+});
+
+function desenharChao() {
+    // Desenha as linhas da pista sumindo no horizonte (ponto de fuga)
+    ctx.strokeStyle = '#333';
+    ctx.lineWidth = 3;
+    
+    let linhasPista = [-300, -100, 100, 300];
+    linhasPista.forEach(xLinha => {
+        let xRelativoStart = xLinha - jogadorX;
+        let xStart = (xRelativoStart * FOV) / 2000 + centroX;
+        let xEnd = (xRelativoStart * FOV) / 50 + centroX;
+        
+        ctx.beginPath();
+        ctx.moveTo(xStart, centroY + 20); // Linha começa no horizonte
+        ctx.lineTo(xEnd, canvas.height); // E termina no rodapé da tela
+        ctx.stroke();
+    });
+}
+
+function loop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Desenha a linha do horizonte
+    ctx.fillStyle = '#111';
+    ctx.fillRect(0, 0, canvas.width, centroY);
+    ctx.fillStyle = '#222';
+    ctx.fillRect(0, centroY, canvas.width, canvas.height);
+
+    desenharChao();
+
+    if (jogoAtivo) {
+        // Movimentação do jogador
+        if (teclas.Left) jogadorX -= velocidadeJogador;
+        if (teclas.Right) jogadorX += velocidadeJogador;
+        
+        // Limita o jogador para não fugir da pista
+        if (jogadorX < -400) jogadorX = -400;
+        if (jogadorX > 400) jogadorX = 400;
+    }
+
+    // Ordena os objetos pelo Z (Profundidade) antes de desenhar
+    // Isso garante que os objetos de trás sejam desenhados PRIMEIRO (Pintura do Pintor)
+    listaObstaculos.sort((a, b) => b.z - a.z);
+
+    // Atualiza e desenha os obstáculos
+    listaObstaculos.forEach(obs => {
+        if (jogoAtivo) obs.update(12); // Velocidade do cenário andando
+        obs.draw();
+    });
+
+    // Desenha a nossa "mira" ou indicador do jogador embaixo
+    ctx.fillStyle = 'red';
+    ctx.beginPath();
+    ctx.arc(centroX, canvas.height - 50, 15, 0, Math.PI * 2);
+    ctx.fill();
+
+    requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+</body>
+</html>
