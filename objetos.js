@@ -12,7 +12,7 @@ class Sprite {
         this.armaAtual = "faca"
         this.rotacao = 0
         this.raio = 42
-        this.vida = 100;
+        this.vida = 10;
 
     }
 
@@ -73,7 +73,7 @@ class Sprite {
         } else if (this.armaAtual === "rifle") {
             if (this.cauter >= 84) this.cauter = 0;
             this.srcX = (Math.floor(this.cauter / 4) + 30) * this.width;
-        } else if (this.armaAtual === "dose") {
+         } else if (this.armaAtual === "dose") {
             if (this.cauter >= 84) this.cauter = 0;
             this.srcX = Math.floor((this.cauter / 4) + 50) * this.width;
         }
@@ -83,8 +83,8 @@ class Sprite {
         if (this.armaAtual === "faca") {
             
             this.cauter++;
-            if (this.cauter >= 60) this.cauter = 0;
-            this.srcX = Math.floor(this.cauter / 4)* this.width;
+            if (this.cauter >= 45) this.cauter = 0;
+            this.srcX = Math.floor(this.cauter / 3)* this.width;
      }
     
 }
@@ -105,6 +105,9 @@ class Zombies{
         this.rotacao = 0
         this.raio = 22;
         this.vida = 100;
+      this.knockbackX = 0;
+this.knockbackY = 0;
+this.friccao = 0.85;
        // Exemplo de onde você cria as propriedades do zumbi:
 this.IntervalAtack = 0;
 this.jaAtacouNesseCiclo = false; // Adicione esta linha no seu objeto/classe Zombie
@@ -225,8 +228,67 @@ class Bala {
 
 
    
+class Municao{
+constructor(posx,posy,width,height,color){
+    this.posx = posx
+    this.posy = posy
+    this.width = width
+    this.height = height
+    this.color = color
+}
+   draw(context){
+        context.fillStyle = this.color
+        context.fillRect (this.posx,this.posy,this.width,this.height)
 
+        context.strokeStyle = "rgb(0, 0, 0)"; // Cor da borda (Preto)
+        context.lineWidth = 2;                // Grossura da borda em pixels
+        context.strokeRect(this.posx, this.posy, this.width, this.height);
+}
+limites() {
+        return {
+            esquerda: this.posx,
+            direita: this.posx + this.width,
+            topo: this.posy,
+            fundo: this.posy + this.height
+        };
+    }
+}
 
+class Blod{
+constructor(posx,posy,width,height,color){
+    this.posx = posx
+    this.posy = posy
+    this.width = width
+    this.height = height
+    this.color = color
+}
+   draw(context){
+        context.fillStyle = this.color
+        context.fillRect (this.posx,this.posy,this.width,this.height)
+
+       
+}
+    limites() {
+        return {
+            esquerda: this.posx,
+            direita: this.posx + this.width,
+            topo: this.posy,
+            fundo: this.posy + this.height
+        }
+    }
+}
+
+class ObjectMessage{
+    constructor(x,y,text,color){
+	this.x = x;
+	this.y = y;
+	this.text = text;
+	this.visible = true;
+	this.font = "normal bold 20px emulogic";
+	this.color = color;
+	this.baseline = "top";
+}
+}
 
 
 

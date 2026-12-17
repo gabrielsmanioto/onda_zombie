@@ -14,17 +14,104 @@
             width: 100%;
             height: 100%;
             overflow: hidden;
+            background-color: #000;
         }
+        
         canvas {
             display: block;
             position: absolute;
             top: 0;
             left: 0;
+            z-index: 1; /* O jogo roda na camada 1 */
+        }
+
+        /* --- TELA DE GAME OVER --- */
+        #tela-game-over {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            background-image: url('gameover.jpeg');
+            background-size: cover;
+            background-position: center;
+            image-rendering: pixelated;
+
+            /* Começa invisível */
+            opacity: 0;
+            pointer-events: none; 
+            transition: opacity 1s ease-in-out; 
+        }
+
+        /* Quando o JavaScript ativa o Game Over */
+        #tela-game-over.ativo {
+            opacity: 1; 
+            pointer-events: auto; 
+        }
+
+        #botao {
+            position: absolute;
+            top: 50%;         
+            left: 40%; 
+            width: 20%;
+            height: 42%;  
+            border-radius: 100%;
+            background: transparent; 
+            border: none;            
+            cursor: pointer;     
+        }
+
+        /* --- TELA DE INÍCIO --- */
+        #tela-inicio {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 11; /* Acima do Game Over */
+            background-image: url('inicio.png');
+            background-size: cover;
+            background-position: center;
+            image-rendering: pixelated;
+
+            /* Começa visível */
+            opacity: 1;
+            pointer-events: auto; 
+            transition: opacity 0.5s ease-in-out; 
+        }
+
+        /* QUANDO O JOGO INICIA: Esconde a tela de início */
+        #tela-inicio:not(.ativo) {
+            opacity: 0;            
+            pointer-events: none;  
+        }
+
+
+        #botaoInico {
+            position: absolute;
+            top: 70%;         
+            left: 35%; 
+            width: 30%;
+            height: 15%;  
+            background: transparent; 
+            border: none;            
+            cursor: pointer;     
         }
     </style>
 </head>
 <body>
+
     <canvas></canvas>
+
+    <div id="tela-game-over">
+        <button id="botao"></button>
+    </div>
+
+    <div id="tela-inicio" class="ativo">
+        <button id="botaoInico"></button>
+    </div>
+
     <script src="objetos.js"></script>
     <script src="colisao.js"></script>
     <script src="script.js"></script>

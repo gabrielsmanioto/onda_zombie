@@ -1,6 +1,8 @@
 window.onload = () => {
     const canvas = document.querySelector('canvas');
     const context = canvas.getContext("2d"); 
+    const botaoReset = document.getElementById('botao');
+        const botaoInicio = document.getElementById('botaoInico');
 
     function ajustarTela() {
         canvas.width = window.innerWidth;
@@ -12,26 +14,89 @@ window.onload = () => {
     //------VARIAVEIS UTEIS
     let up = 87, down = 83, left = 65, right = 68, regaregar = 82;
     let tecla1 = 49, tecla2 = 50, tecla3 = 51, tecla4 = 52;
-    let movercima = false, movecesquerda = false, movebaixo = false, movedireita = false, R = false;
+    let movercima = false, movecesquerda = false, movebaixo = false, movedireita = false, Rp= false,Rr= false,Rd = false;
     let atacando = false;
-    let poderaatacar = true;
-    let carregamento = true;
+    let poderaatacar = true
+    let carregamentoP = true; 
+    let carregamentoR = true; 
+    let carregamentoD = true;
     let shootingSpeed = 15;
-    let TamanhoBala = 8
+    let TamanhoBala = 8; 
     let TamanhoBalaHeight = 8
     let cooldownTiro = 0; // Tempo restante para o próximo tirose
     let podeatirar = false
-    let danoPistola = 40
-    let danoRifle = 50
-    let danoDoze = 30
+    let gameOver = false; 
+    let inicio = false
+    let danoPistola = 40;
+    let danoRifle = 50; 
+    let danoDoze = 30 ; 
     let dano = 0
+    let danoFaca = 50; 
+    let danoZomie = 1;
+    let BalaRifle = 10;
+    let BalaPistola = 5;
+    let BalaDose = 4
+    let PenteRifle = 0;
+    let PentePistola = 0; 
+    let PenteDose = 0;
+    let MaxPistola = 12;
+    let MaxDoze = 8;
+    let MaxRifle = 30
 
     //arrays uteis
-    let projectile = []
+    let projectile = [];
     let zombies = [];
     let particle = [];
+    let municao = [];
     
     //------IMGS---------
+    let xVida = canvas.width * 0.80
+    let yVida = canvas.height * 0.05
+    let vidaWidth = canvas.width * 0.5
+    let vidaHeight = canvas.height * 0.10
+
+ function RubVida(){
+    context.save();
+context.beginPath()
+context.strokeStyle = "rgb(255, 255, 255)"; 
+context.fillStyle= "#f00"
+
+context.lineWidth = 2; 
+
+//Define a posição (x, y) e o tamanho (largura, altura) do bloco
+context.rect(xVida,yVida,jogador.vida* 25,25);
+context.rect(xVida,yVida,jogador.vida* 25,25);
+
+context.fill()
+context.strokeStyle = "rgb(255, 255, 255)"; 
+context.lineWidth = 2; 
+context.rect(xVida,yVida,10 * 25,25);
+context.stroke();
+
+context.textAlign = "right";
+context.textBaseline = "bottom";
+context.fillStyle = "white";
+context.font = "40px Arial";
+
+let x = canvas.width - 20;  // 20 pixels de margem da borda direita
+let y = canvas.height - 20;
+
+if(jogador.armaAtual === "pistola"){
+context.fillText(PentePistola + "/" + BalaPistola, x, y)
+}
+else if(jogador.armaAtual === "dose"){
+context.fillText(PenteDose + "/" + BalaDose, x, y)
+}
+else if(jogador.armaAtual === "rifle"){
+context.fillText(PenteRifle + "/" + BalaRifle, x, y)
+}
+else{
+
+}
+
+context.restore();
+    }
+
     let mapa = new Image();
     mapa.src = "mpa.png";
     let imagemJogador = new Image();
@@ -109,6 +174,7 @@ pontos: [
     ]
 },
 {
+
     pontos: [
         { px: 0.3138, py: 0.3631 }, // Aumentado (era 0.2888)
         { px: 0.3237, py: 0.2363 }, // Aumentado (era 0.2987)
@@ -117,6 +183,7 @@ pontos: [
     ]
 },
 {
+
     pontos: [
         { px: 0.0914, py: 0.3552 }, // Aumentado (era 0.0664)
         { px: 0.1039, py: 0.2175 }, // Aumentado (era 0.0789)
@@ -196,6 +263,7 @@ function verificarColisaoMapa(jogador) {
 
 //SPAWM ALETORIO DOS ZOMBIES
 function spawmRamdom(zombie){
+    if(inicio){
 const alturaRua = canvas.height * 0.3;
 const ruaYInicial = (canvas.height / 2) - (alturaRua / 2);
 const ruaYFinal = (canvas.height / 2) + (alturaRua / 2);
@@ -229,42 +297,64 @@ if (Math.random() < 0.5) {
    zombie.posx = ruaXInicial + Math.random() * (ruaXFinal - ruaXInicial) ;
 }
 }
+}
 
     // ---------EVENTOS DE TECLAS-----------
-    // FERRAMENTA DE AJUDA (Remover quando o jogo estiver pronto)
-window.addEventListener("mousedown", (e) => {
-    // Pega a posição do mouse relativa ao Canvas
-    const rect = canvas.getBoundingClientRect();
-    const xPixel = e.clientX - rect.left;
-    const yPixel = e.clientY - rect.top;
 
-    // Transforma em porcentagem (0.0 a 1.0) baseado no tamanho ATUAL do canvas
-    const pctX = (xPixel / canvas.width).toFixed(4);
-    const pctY = (yPixel / canvas.height).toFixed(4);
-
-    // Cospe no console a linha prontinha para o seu código
-    console.log(`{ x: canvas.width * ${pctX}, y: canvas.height * ${pctY} },`);
-});
     canvas.addEventListener("click",function(e) {
         canvas.requestPointerLock();
 
     });
+
+
+ //FUNÇÂO DE GAME OVER
+function jogadorMorreu() {
+   
+    document.getElementById('tela-game-over').classList.add('ativo');
+    gameOver=== true
+    document.exitPointerLock();
+  
+}
+    //reinicia o jogo
+botaoReset.addEventListener('click', () => {
+    // Recarrega a página atual, resetando o jogo do zero
+    location.reload();  
+});
+function InicioGame(){
+    document.getElementById('tela-inicio').classList.add('ativo'); 
+    document.exitPointerLock();
+}
+
+botaoInicio.addEventListener('click', () => {
+ botaoInicio.addEventListener('click', () => {
+    inicio = true; // Ativa o jogo nas outras funções
+    canvas.requestPointerLock(); // Trava o mouse direto no jogo ao iniciar
+    
+    // Esconde a tela de início (remove a classe 'ativo' ou adiciona uma classe de esconder)
+    document.getElementById('tela-inicio').classList.remove('ativo'); 
+});
+});
     
     let vMouse = { x: 100, y: 0 }; 
 
 //window.addEventListener('mouseup', function(e) {},false)
 
     window.addEventListener('mousedown', function(e) {
+        if (!inicio) return
         if (e.button === 0 && poderaatacar && jogador.armaAtual === "faca") {
-            JapodeAtacar();
+            for (let i = zombies.length - 1; i >= 0; i--) {
+            JapodeAtacar(zombies[i], i);
         }
-                  if(jogador.armaAtual === "pistola" || jogador.armaAtual === "rifle" || jogador.armaAtual === "dose" ){
+           
+        }
+        if(jogador.armaAtual === "pistola" || jogador.armaAtual === "rifle" || jogador.armaAtual === "dose" ){
         let dx = (jogador.posx + vMouse.x) - jogador.CenterX();
         let dy = (jogador.posy + vMouse.y) - jogador.CenterY();
         let angle = Math.atan2(dy, dx);
 
+        
         let distanciaPontaArma = 16;
-
+ 
        let offsetLateral = 10; 
        let balaX = jogador.CenterX() + Math.cos(angle) * distanciaPontaArma - Math.sin(angle) * offsetLateral;
        let balaY = jogador.CenterY() + Math.sin(angle) * distanciaPontaArma + Math.cos(angle) * offsetLateral;
@@ -277,12 +367,17 @@ window.addEventListener("mousedown", (e) => {
 
  //PISTOLA
 if (jogador.armaAtual === "pistola") {
+    if(PentePistola > 0){
     if (cooldownTiro <= 0) {
-      if(!carregamento){
-      }else{
-        projectile.push(new Bala(balaX, balaY, TamanhoBala,TamanhoBalaHeight,"rgb(255, 145, 0)", velocity));
-    cooldownTiro = 20;
+      if(carregamentoP === true){
+      projectile.push(new Bala(balaX, balaY, TamanhoBala,TamanhoBalaHeight,"rgb(255, 145, 0)", velocity));
+ PentePistola --
+ cooldownTiro = 20;
     }
+      }else{
+  
+} 
+   
     //dano da pistola
     dano = danoPistola
         
@@ -291,20 +386,27 @@ if (jogador.armaAtual === "pistola") {
 
     //RIFLE
       if(jogador.armaAtual === "rifle"){
+        if(PenteRifle > 0){
    if (cooldownTiro <= 0) {
-     if(!carregamento){
+     if(carregamentoR === true){ 
+         projectile.push(new Bala(balaX, balaY, TamanhoBala,TamanhoBalaHeight,"rgb(255, 145, 0)", velocity));
+          PenteRifle --
+          cooldownTiro = 1; 
       }else{
-    projectile.push(new Bala(balaX, balaY, TamanhoBala,TamanhoBalaHeight,"rgb(255, 145, 0)", velocity));
-    cooldownTiro = 1; 
+  
       }
+     
 }
 //dano do Rifle
     dano = danoRifle
-    }
+    }else{
 
+        } 
+       }
 
     //DOZE
       if(jogador.armaAtual === "dose"){
+        if(PenteDose > 0){
    if (cooldownTiro <= 0) {
     for(let i = 0; i < 12; i++){
         const grau = 30 * (Math.PI / 180)
@@ -318,13 +420,18 @@ if (jogador.armaAtual === "pistola") {
         x: Math.cos(finalAngle) * speedVariation,
         y: Math.sin(finalAngle) * speedVariation
         };
- if(!carregamento){
+ if(carregamentoD === true){ 
+    projectile.push(new Bala(balaX, balaY, 6,6,"rgb(255, 145, 0)", velocity)); 
+    if(i === 11){
+     PenteDose --
+    } 
+    cooldownTiro = 1; 
       }else{
-  projectile.push(new Bala(balaX, balaY, 6,6,"rgb(255, 145, 0)", velocity));
-}
- cooldownTiro = 1; 
+       
 }
 }
+}
+        }
 //dano da DOze
     dano = danoDoze
     }
@@ -332,6 +439,7 @@ if (jogador.armaAtual === "pistola") {
     });
 
     window.addEventListener('keydown', function(e){
+        if(inicio){
         let key = e.keyCode;
         switch (key) {
         case right: movedireita = true; 
@@ -342,7 +450,18 @@ if (jogador.armaAtual === "pistola") {
         break;
         case down: movebaixo = true; 
         break;
-        case regaregar: R = true; 
+      case regaregar: 
+                // Só ativa a recarga se a arma atual precisar e não estiver carregando
+                if (jogador.armaAtual === "pistola" && carregamentoP){
+
+                 Rp = true;
+                }
+                if (jogador.armaAtual === "rifle"  && carregamentoR) {
+                    Rr = true;
+                }
+                if (jogador.armaAtual === "dose"  && carregamentoD) {
+                    Rd = true;}
+                break;
         break;
         case tecla1: jogador.armaAtual = "faca"; 
         break;
@@ -353,9 +472,11 @@ if (jogador.armaAtual === "pistola") {
         case tecla4: jogador.armaAtual = "dose"; 
         break;
         }
+    }
     }, false);
 
     window.addEventListener('keyup', function(e){
+        if(inicio){
         let key = e.keyCode;
         switch (key) {
         case right: movedireita = false;
@@ -367,55 +488,169 @@ if (jogador.armaAtual === "pistola") {
         case down: movebaixo = false;
         break;
         }
-    }, false);    atacando = true;
-         poderaatacar = false;
-
-        setTimeout (() =>{
-            atacando = false;
-            poderaatacar = true;
-        },1000);
+    }
+    }, false); 
 
     //função de atacar com a faca
-    function JapodeAtacar(){
-         atacando = true;
-         poderaatacar = false;
+   // Função de atacar com a faca
+let podeFacada = true;
+let naoAtacar = false;
 
-        setTimeout (() =>{
-            atacando = false;
-            poderaatacar = true;
-        },1000);
-    }
+function JapodeAtacar(zombie, index) {
 
-       //função de recarregar
-    function japodeRecarregar(){
-         carregamento = false;
-         setTimeout (() =>{
-            R = false;
-            carregamento = true;
-        },1000);
+    // Ativa o estado de ataque no jogador
+    atacando = true;
+    poderaatacar = false;
+    // Define o dano da faca
+    let danofaca = danoFaca; 
+
+    setTimeout(() => {
+        atacando = false;
+        poderaatacar = true;
+    }, 750);
+
+    // 1. Vetor de distância entre o jogador e o zumbi
+    let zrX = zombie.CenterX() - jogador.CenterX();
+    let zrY = zombie.CenterY() - jogador.CenterY();
+    let distancia = Math.sqrt(zrX * zrX + zrY * zrY);
+
+    // 2. Define o alcance máximo da faca em pixels
+    let alcanceFaca = 70; 
+let empurrar = 10
+    // 3. Verifica se o zumbi está perto o suficiente
+    if(gameOver === false){
+    if (distancia <= alcanceFaca) {
+        
+        // 4. Verifica se o zumbi está na FRENTE do jogador (Cone de ataque de ~90 graus)
+        // Criamos um vetor unitário para a direção que o jogador está olhando
+        let olharX = Math.cos(jogador.rotacao);
+        let olharY = Math.sin(jogador.rotacao);
+
+        // Criamos um vetor unitário para a direção onde o zumbi está
+        let direcaoZumbiX = zrX / distancia;
+        let direcaoZumbiY = zrY / distancia;
+
+        // Produto escalar: diz o quão alinhados os dois vetores estão (varia de -1 a 1)
+        let alinhamento = (olharX * direcaoZumbiX) + (olharY * direcaoZumbiY);
+
+        // 0.707 significa aproximadamente 45 graus para cada lado (totalizando 90 graus de área de corte)
+        if (alinhamento > 0.707) {
+          
+            zombie.knockbackX = olharX * empurrar
+            zombie.knockbackY = olharY * empurrar
+              setTimeout(() => {
+            // Aplica o dano usando o sistema que você já criou
+            if (zombie.VidaMax(danofaca)) {
+                DropBala(zombie)
+                // Se o zumbi morreu, remove ele do array
+                zombies.splice(index, 1);
+                verificarFimDeOnda();
+            }
+        },350)
+        }
     }
+}
+}
+
+function RecargaPentes(Capacidade) {
+    if(inicio){
+    let MaxPente = Capacidade;
+    let balasNecessaria = 0;
+
+    if (jogador.armaAtual === "pistola") {
+        balasNecessaria = MaxPente - PentePistola;
+        if (balasNecessaria > 0 && BalaPistola > 0) {
+            if (BalaPistola >= balasNecessaria) {
+                PentePistola += balasNecessaria;
+                BalaPistola -= balasNecessaria;
+            } else {
+                PentePistola += BalaPistola;
+                BalaPistola = 0;
+            }
+        }
+    } 
+    else if (jogador.armaAtual === "dose") {
+        balasNecessaria = MaxPente - PenteDose;
+        if (balasNecessaria > 0 && BalaDose > 0) {
+            if (BalaDose >= balasNecessaria) {
+                PenteDose += balasNecessaria;
+                BalaDose -= balasNecessaria;
+            } else {
+                PenteDose += BalaDose;
+                BalaDose = 0;
+            }
+        }
+    } 
+    else if (jogador.armaAtual === "rifle") {
+        balasNecessaria = MaxPente - PenteRifle;
+        if (balasNecessaria > 0 && BalaRifle > 0) {
+            if (BalaRifle >= balasNecessaria) {
+                PenteRifle += balasNecessaria;
+                BalaRifle -= balasNecessaria;
+            } else {
+                PenteRifle += BalaRifle;
+                BalaRifle = 0;
+            }
+        }
+    }
+}
+ }
+
+ //função de recarregar
+ let Rpistola = 1000;
+ let Routras = 1230;
+ 
+function japodeRecarregar(){
+    if(inicio){
+        if (jogador.armaAtual === "pistola" && Rp) {
+            carregamentoP = false; // Trava apenas a pistola
+            setTimeout(() => {
+                RecargaPentes(MaxPistola);
+                Rp = false;
+                carregamentoP = true;
+            }, Rpistola);
+        } 
+        else if (jogador.armaAtual === "dose" && Rd) {
+            carregamentoD = false; // Trava apenas a doze
+            setTimeout(() => {
+                RecargaPentes(MaxDoze);
+                Rd = false;
+                carregamentoD = true;
+            }, Routras);
+        }
+        else if (jogador.armaAtual === "rifle" && Rr) {
+            carregamentoR = false; // Trava apenas o rifle
+            setTimeout(() => {
+                RecargaPentes(MaxRifle);
+                Rr = false;
+                carregamentoR = true;
+            }, Routras);
+        }
+    }
+}
     
 //função que ataca o playr
 function acaoZOmbie(zombie){
-let danoPlayer = 10
+let danoPlayer = 1
     let zrX = zombie.CenterX() - jogador.CenterX() 
     let zrY = zombie.CenterY() - jogador.CenterY() 
 
     let distancia = Math.sqrt(zrX * zrX + zrY * zrY)
+   
     if (distancia < jogador.raio){
+        
         zombie.IntervalAtack++;
 
     if(zombie.IntervalAtack > 25){
          zombie.acaoAtack(); 
     }
     
-if (zombie.IntervalAtack === 26) {
+if (zombie.IntervalAtack === 27) {
             jogador.vida -= danoPlayer;
 
             if (jogador.vida <= 0) {
-                jogador.posx = 10;
-                jogador.posy = 10;
-                jogador.vida = 100;
+                gameOver === true
+                   jogadorMorreu() 
             }
         }
 
@@ -431,14 +666,27 @@ if (zombie.IntervalAtack === 26) {
 
 //função que zombie vai em direção ao player
     function DiresaoZombie(zombie){
+  zombie.posx += zombie.knockbackX;
+    zombie.posy += zombie.knockbackY;
+
+    // 2. Reduz o knockback gradualmente (fricção)
+    zombie.knockbackX *= zombie.friccao;
+    zombie.knockbackY *= zombie.friccao;
+
+    // Se a força ficar muito pequena, zeramos ela de vez
+    if (Math.abs(zombie.knockbackX) < 0.1) zombie.knockbackX = 0;
+    if (Math.abs(zombie.knockbackY) < 0.1) zombie.knockbackY = 0;
 
        let zrX = zombie.CenterX() - jogador.CenterX() 
        let zrY = zombie.CenterY() - jogador.CenterY() 
 
        zombie.rotacao = Math.atan2(zrY,zrX)
+       
        let distancia = Math.sqrt(zrX * zrX + zrY * zrY)
 
      let velocity = jogador.speed - 0.2
+
+  
        
       if(distancia ){
         zombie.posx -= (zrX / distancia) * velocity;
@@ -455,9 +703,12 @@ if (zombie.IntervalAtack === 26) {
     }, false);
 
     function update(){
+        if(inicio){
         let posAnteriorX = jogador.posx;
     let posAnteriorY = jogador.posy;
         
+    if(gameOver === false){
+
         if(movebaixo) { 
             jogador.posy += 5; 
         }
@@ -469,7 +720,10 @@ if (zombie.IntervalAtack === 26) {
          }
         if(movedireita) {
              jogador.posx += 5; 
-            }        
+            }  
+        }else{
+
+        }      
             
          if (verificarColisaoMapa(jogador)) {
         // Se bateu, "teleporta" ele de volta para onde estava
@@ -492,27 +746,36 @@ if (zombie.IntervalAtack === 26) {
 
 
         jogador.rotacao = Math.atan2(dy, dx);
+        
 
-        if (R) {
-            if(carregamento)
-                 { 
-                    japodeRecarregar(); 
-                }
-            jogador.carregar(); 
-        } 
+       if ((jogador.armaAtual === "pistola" && Rp) || 
+    (jogador.armaAtual === "rifle" && Rr) || 
+    (jogador.armaAtual === "dose" && Rd)) {
+    
+    japodeRecarregar(); 
+    jogador.carregar(); // Executa a animação/sprite de recarga
+}
         else if (atacando && jogador.armaAtual === "faca") {
             jogador.facada();
+            
         } else {
             jogador.acao();
         }
+for (let i = projectile.length - 1; i >= 0; i--) {
+        balaCanvas(projectile[i], i);
+    }
 
-checarBala()
+    checarBala();
+    colisaoMunicao();
 
-zombies.forEach(zombie => {
-    resolverColisao(zombie,jogador)
-    DiresaoZombie(zombie)
-    acaoZOmbie(zombie)
-    })
+    // Atualização de cada zumbi
+    zombies.forEach(zombie => {
+        resolverColisao(zombie, jogador);
+        DiresaoZombie(zombie);
+        acaoZOmbie(zombie);
+    });
+   
+        }
     }
 
   //---------------funções para colisao e tiro---------------//
@@ -537,13 +800,13 @@ function checarBala() {
                 const enemy = zombies[eIndex];
                 
                 if (colisaoBalaCircular(p, enemy)) {
-                  
                     projectile.splice(i, 1);
                     colidiu = true;
 
                     if(enemy.VidaMax(dano)){
-                    
                           zombies.splice(eIndex, 1); 
+                           DropBala(enemy)
+                
                            // Chama o validador de fim de onda sempre que um zumbi morre
                           verificarFimDeOnda()
                     }    
@@ -552,7 +815,27 @@ function checarBala() {
             }           
         }
     }
-//------------Coisao que quadrado normal(deixei porque achei interessante,primeira colisao)-------------------//
+function DropBala(zombie) {
+    let sorteio = Math.random(); 
+
+    let x = zombie.CenterX();
+    let y = zombie.CenterY();
+
+    if (sorteio < 0.40) {
+        municao.push(new Municao(x, y, 10, 10, "rgb(50, 156, 237)"));
+    } 
+
+    else if (sorteio < 0.70) {
+        municao.push(new Municao(x, y, 10, 10, "rgb(255, 115, 0)"));
+    } 
+
+    else if (sorteio < 0.80) {
+        municao.push(new Municao(x, y, 10, 10, "rgb(159, 13, 13)"));
+    }
+
+
+}
+//------------Coilsao que quadrado normal(deixei porque achei interessante,primeira colisao)-------------------//
 function colisaoBala(bala, zombie) { 
     let b = bala.limites();
     let z = zombie.limites();
@@ -564,6 +847,39 @@ function colisaoBala(bala, zombie) {
         b.fundo > z.topo
     );
 }
+
+function colisaoMunicao() {
+    for (let i = municao.length - 1; i >= 0; i--) {
+        const m = municao[i];
+
+        let J = jogador.limites();
+        let M = m.limites();
+
+        if (
+            J.esquerda < M.direita &&
+            J.direita > M.esquerda &&
+            J.topo < M.fundo &&
+            J.fundo > M.topo
+        ) {
+
+if (m.color === "rgb(50, 156, 237)") {
+    municao.splice(i, 1);
+    BalaPistola += 10;
+} 
+            else if (m.color === "rgb(255, 115, 0)") {
+                municao.splice(i, 1);
+                BalaRifle += 10;
+            } 
+            else if (m.color === "rgb(159, 13, 13)") {
+                municao.splice(i, 1);
+                BalaDose += 12;
+                
+            }
+        }
+    }
+}
+
+
 //--------------------------------------------------------//
 
 //tira bala se a bala sair do canvas
@@ -575,7 +891,6 @@ function balaCanvas(projectiles,index){
  ){
     projectile.splice(index, 1);
  }
-
 }
 
 function danoBala(){
@@ -591,31 +906,35 @@ dano = 20
  
 }
     
-function ChecarArrays(Array,objeto){
-Array.forEach(objeto => {
-    objeto.draw(context);
-    objeto.update();
-})
-}
-
     function render(){
         context.clearRect(0,0,canvas.width,canvas.height);
         context.drawImage(mapa,0,0,mapa.width,mapa.height,0,0,canvas.width,canvas.height);
+    if(gameOver === false){
+          municao.forEach(municao => {
+            municao.draw(context)
+        });
 
         projectile.forEach(p => {
         p.draw(context); 
         p.update();
     });
+    }else{
+
+    }
 
         let mouseX = jogador.posx - 10 + vMouse.x;
         let mouseY = jogador.posy - 10 + vMouse.y;
-
+        
+if(gameOver === false){
         context.save();
         context.translate(jogador.CenterX(), jogador.CenterY());
         context.rotate(jogador.rotacao); 
         jogador.draw(context);
         context.restore();
+}else{
 
+}
+      
 zombies.forEach(zombie => {
     context.save();
     context.translate(zombie.CenterX(), zombie.CenterY());
@@ -628,8 +947,9 @@ zombies.forEach(zombie => {
         context.beginPath();
         context.arc(mouseX, mouseY, 5, 0, Math.PI * 2);
         context.fill();
-    }
 
+        RubVida()
+    }
 
     function loop(){
         update();
@@ -637,11 +957,12 @@ zombies.forEach(zombie => {
         requestAnimationFrame(loop);
     }
 
-   
 //variaveis para a onda zombies
 let geradorDeZumbis; 
-let NumberOndas = 10;
-let naceZombie = 10;
+let NovosZombie = 5;
+let naceZombie = 10
+let tempoNovaOrda = 500
+let tempoFimOrda = 3000
 let ondaZombie = 0;
 iniciarNovaOnda();
 
@@ -656,20 +977,22 @@ function iniciarNovaOnda() {
         if (ondaZombie === naceZombie) {
             clearInterval(geradorDeZumbis); 
         }
-    }, 1);
+    }, tempoNovaOrda);
 
 }
 
 //função para recriar a onda com masi zombies
 function verificarFimDeOnda() {
         if (zombies.length === 0 && ondaZombie === naceZombie) {  
-            naceZombie += NumberOndas;
+            naceZombie += NovosZombie;
 
             setTimeout(() => {
                 iniciarNovaOnda();
-            }, 3000);
+            }, tempoFimOrda);
         }
     }
+
+    InicioGame();
 
     loop();
 
